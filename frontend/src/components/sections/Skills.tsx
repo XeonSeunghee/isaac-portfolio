@@ -103,11 +103,11 @@ function getIcon(name: string): number[][] {
   return ICONS['default']
 }
 
-function PixelArt({ grid }: { grid: number[][] }) {
+function PixelArt({ grid, cellSize = 4 }: { grid: number[][], cellSize?: number }) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(8, 4px)', gap: '1px', flexShrink: 0 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(8, ${cellSize}px)`, gap: '1px', flexShrink: 0 }}>
       {grid.flat().map((px, i) => (
-        <div key={i} style={{ width: 4, height: 4, background: px ? '#CCFF00' : 'rgba(0,0,0,0.06)' }} />
+        <div key={i} style={{ width: cellSize, height: cellSize, background: px ? '#CCFF00' : 'rgba(0,0,0,0.08)' }} />
       ))}
     </div>
   )
@@ -155,21 +155,23 @@ function CategoryColumn({ cat, items, borderClass }: { cat: string; items: strin
         <div
           style={{
             position: 'fixed',
-            top: tipRect.bottom + 6,
-            left: tipRect.left,
+            top: tipRect.bottom + 8,
+            left: tipRect.left + tipRect.width / 2,
+            transform: 'translateX(-50%)',
             zIndex: 9999,
             pointerEvents: 'none',
             background: '#ffffff',
             border: '2px solid #000000',
-            padding: '6px 10px',
+            padding: '14px 18px',
             display: 'flex',
-            gap: 10,
+            flexDirection: 'column',
             alignItems: 'center',
+            gap: 10,
             fontFamily: 'JetBrains Mono, monospace',
           }}
         >
-          <PixelArt grid={getIcon(hovered)} />
-          <span style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.4, whiteSpace: 'nowrap' }}>
+          <PixelArt grid={getIcon(hovered)} cellSize={10} />
+          <span style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.12em', opacity: 0.45, whiteSpace: 'nowrap' }}>
             {hovered}
           </span>
         </div>,

@@ -34,19 +34,30 @@ function parseEntry(text: string): CareerEntry {
   return { period, role, desc, startYM, endYM }
 }
 
-// ── Pac-Man 컴포넌트 ──────────────────────────────────────────────
-function PacMan({ open }: { open: boolean }) {
-  // clip-path으로 원형/입 열림 표현 (border-radius: 0 !important 우회)
+// ── Pac-Man 컴포넌트 (핫핑크 · 눈 · 와이드 입) ──────────────────
+function PacMan({ open, size = 28 }: { open: boolean; size?: number }) {
+  const eyeSize = Math.max(3, Math.round(size * 0.14))
   return (
-    <div style={{
-      width: 16, height: 16,
-      background: '#CCFF00',
-      flexShrink: 0,
-      clipPath: open
-        ? 'polygon(50% 50%, 100% 18%, 100% 0%, 0% 0%, 0% 100%, 100% 100%, 100% 82%)'
-        : 'circle(48% at 50% 50%)',
-      transition: 'clip-path 0.1s',
-    }}/>
+    <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+      {/* 몸체 */}
+      <div style={{
+        width: '100%', height: '100%',
+        background: '#FF1493',
+        clipPath: open
+          ? 'polygon(50% 50%, 100% 6%, 100% 0%, 0% 0%, 0% 100%, 100% 100%, 100% 94%)'
+          : 'polygon(50% 50%, 100% 45%, 100% 0%, 0% 0%, 0% 100%, 100% 55%)',
+        transition: 'clip-path 0.06s step-start',
+      }}/>
+      {/* 눈 */}
+      <div style={{
+        position: 'absolute',
+        width: eyeSize, height: eyeSize,
+        background: '#000',
+        clipPath: 'circle(50%)',
+        top: '16%', left: '28%',
+        pointerEvents: 'none',
+      }}/>
+    </div>
   )
 }
 
@@ -55,7 +66,7 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
   const [mouthOpen, setMouthOpen] = useState(true)
 
   useEffect(() => {
-    const iv = setInterval(() => setMouthOpen(v => !v), 260)
+    const iv = setInterval(() => setMouthOpen(v => !v), 180)
     return () => clearInterval(iv)
   }, [])
 
@@ -83,11 +94,11 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
       </div>
 
       {/* 트랙 */}
-      <div className="relative" style={{ height: 36 }}>
+      <div className="relative" style={{ height: 46 }}>
         {/* 배경 트랙선 */}
         <div style={{ position: 'absolute', top: '38%', left: 0, right: 0, height: 1, background: 'rgba(0,0,0,0.1)' }}/>
 
-        {/* 팰릿 (먹혀지는 점들) */}
+        {/* 코인 (금색 원) */}
         {Array.from({ length: PELLETS }, (_, i) => {
           const pct   = (i / (PELLETS - 1)) * 100
           const eaten = pct < pacPct - 1
@@ -95,14 +106,17 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
             <div key={i} style={{
               position: 'absolute',
               left: `${pct}%`,
-              top: '38%',
-              width: eaten ? 0 : 5,
-              height: eaten ? 0 : 5,
-              background: '#CCFF00',
+              top: '40%',
+              width: eaten ? 0 : 8,
+              height: eaten ? 0 : 8,
+              background: '#111',
               clipPath: 'circle(50%)',
               transform: 'translate(-50%, -50%)',
-              transition: 'width 0.12s, height 0.12s',
-            }}/>
+              transition: 'width 0.08s, height 0.08s',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>
+              <div style={{ width: '58%', height: '58%', background: '#FFD700', clipPath: 'circle(50%)', flexShrink: 0 }}/>
+            </div>
           )
         })}
 
@@ -147,11 +161,11 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
         <div style={{
           position: 'absolute',
           left: `${pacPct}%`,
-          top: '38%',
+          top: '40%',
           transform: 'translate(-50%, -50%)',
           transition: 'left 0.45s cubic-bezier(0.16,1,0.3,1)',
         }}>
-          <PacMan open={mouthOpen} />
+          <PacMan open={mouthOpen} size={28} />
         </div>
       </div>
 
