@@ -64,9 +64,16 @@ function PacMan({ open, size = 28 }: { open: boolean; size?: number }) {
 // ── Pac-Man 타임라인 ──────────────────────────────────────────────
 function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hoveredIdx: number | null }) {
   const [mouthOpen, setMouthOpen] = useState(true)
+  const [autoPos,   setAutoPos]   = useState(0)
 
   useEffect(() => {
     const iv = setInterval(() => setMouthOpen(v => !v), 180)
+    return () => clearInterval(iv)
+  }, [])
+
+  // 좌→우 자동 순회 (30ms마다 1.2% 이동, 102% 도달 시 리셋)
+  useEffect(() => {
+    const iv = setInterval(() => setAutoPos(p => (p >= 102 ? 0 : p + 1.2)), 30)
     return () => clearInterval(iv)
   }, [])
 
@@ -81,9 +88,8 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
   const minYear = Math.floor(minYM / 12)
   const maxYear = Math.ceil(maxYM / 12)
 
-  // Pac-Man 위치: 호버 항목의 끝 지점, 기본은 최우측
-  const defaultPct = Math.max(...entries.map(e => toP(e.endYM)))
-  const pacPct     = hoveredIdx !== null ? toP(entries[hoveredIdx].endYM) : defaultPct
+  // Pac-Man 위치: 호버 시 항목 끝 지점, 기본은 자동 순회
+  const pacPct = hoveredIdx !== null ? toP(entries[hoveredIdx].endYM) : autoPos
 
   const PELLETS = 22
 
@@ -163,7 +169,7 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
           left: `${pacPct}%`,
           top: '40%',
           transform: 'translate(-50%, -50%)',
-          transition: 'left 0.45s cubic-bezier(0.16,1,0.3,1)',
+          transition: hoveredIdx !== null ? 'left 0.45s cubic-bezier(0.16,1,0.3,1)' : 'none',
         }}>
           <PacMan open={mouthOpen} size={28} />
         </div>
