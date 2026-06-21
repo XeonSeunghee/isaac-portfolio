@@ -62,18 +62,18 @@ function PacMan({ open, size = 28 }: { open: boolean; size?: number }) {
 }
 
 // ── Pac-Man 타임라인 ──────────────────────────────────────────────
-function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hoveredIdx: number | null }) {
+function PacManTimeline({
+  entries, hoveredIdx, clickedIdx, onClickEntry,
+}: {
+  entries: CareerEntry[]
+  hoveredIdx: number | null
+  clickedIdx: number | null
+  onClickEntry: (idx: number) => void
+}) {
   const [mouthOpen, setMouthOpen] = useState(true)
-  const [autoPos,   setAutoPos]   = useState(0)
 
   useEffect(() => {
     const iv = setInterval(() => setMouthOpen(v => !v), 180)
-    return () => clearInterval(iv)
-  }, [])
-
-  // 좌→우 자동 순회 (30ms마다 1.2% 이동, 102% 도달 시 리셋)
-  useEffect(() => {
-    const iv = setInterval(() => setAutoPos(p => (p >= 102 ? 0 : p + 1.2)), 30)
     return () => clearInterval(iv)
   }, [])
 
@@ -88,15 +88,15 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
   const minYear = Math.floor(minYM / 12)
   const maxYear = Math.ceil(maxYM / 12)
 
-  // Pac-Man 위치: 호버 시 항목 끝 지점, 기본은 자동 순회
-  const pacPct = hoveredIdx !== null ? toP(entries[hoveredIdx].endYM) : autoPos
+  // Pac-Man 위치: 클릭 항목 끝 지점, 기본은 타임라인 시작
+  const pacPct = clickedIdx !== null ? toP(entries[clickedIdx].endYM) : 0
 
   const PELLETS = 22
 
   return (
     <div className="border-b-2 border-black px-6 pt-4 pb-5 shrink-0 bg-white">
       <div className="font-mono text-[9px] opacity-25 uppercase tracking-widest mb-3">
-        PACMAN TIMELINE · {minYear} — {maxYear} · HOVER ROW TO SEEK
+        PACMAN TIMELINE · {minYear} — {maxYear} · CLICK ROW TO EAT
       </div>
 
       {/* 트랙 */}
@@ -118,7 +118,7 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
               background: '#111',
               clipPath: 'circle(50%)',
               transform: 'translate(-50%, -50%)',
-              transition: 'width 0.08s, height 0.08s',
+              transition: 'width 0.15s, height 0.15s',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <div style={{ width: '58%', height: '58%', background: '#FFD700', clipPath: 'circle(50%)', flexShrink: 0 }}/>
@@ -126,40 +126,53 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
           )
         })}
 
-        {/* 직업 기간 바 (팰릿 아래 얇은 선) */}
+        {/* 직업 기간 바 — 클릭 가능한 미니맵 바 */}
         {entries.map((e, i) => {
-          const left  = toP(e.startYM)
-          const width = Math.max(toP(e.endYM) - left, 2)
-          const isHov = hoveredIdx === i
+          const left     = toP(e.startYM)
+          const width    = Math.max(toP(e.endYM) - left, 2)
+          const isActive = clickedIdx === i
+          const isHov    = hoveredIdx === i
           return (
-            <div key={i} style={{
-              position: 'absolute',
-              left: `${left}%`,
-              width: `${width}%`,
-              height: 3,
-              top: '68%',
-              background: isHov ? '#000' : '#CCFF00',
-              opacity: hoveredIdx !== null && !isHov ? 0.2 : 0.75,
-              transition: 'all 0.18s',
-            }}/>
+            <div
+              key={i}
+              onClick={() => onClickEntry(i)}
+              title={e.role}
+              style={{
+                position: 'absolute',
+                left: `${left}%`,
+                width: `${width}%`,
+                height: isActive ? 5 : 3,
+                top: '68%',
+                background: isActive ? '#FF1493' : isHov ? '#000' : '#CCFF00',
+                opacity: clickedIdx !== null && !isActive && !isHov ? 0.25 : 0.85,
+                cursor: 'pointer',
+                transition: 'all 0.18s',
+              }}
+            />
           )
         })}
 
-        {/* 시작 포인트 마커 */}
+        {/* 시작 포인트 마커 — 클릭 가능 */}
         {entries.map((e, i) => {
-          const isHov = hoveredIdx === i
+          const isActive = clickedIdx === i
+          const isHov    = hoveredIdx === i
           return (
-            <div key={i} style={{
-              position: 'absolute',
-              left: `${toP(e.startYM)}%`,
-              top: '68%',
-              width: isHov ? 9 : 6,
-              height: isHov ? 9 : 6,
-              background: isHov ? '#000' : '#fff',
-              border: `2px solid ${isHov ? '#000' : '#CCFF00'}`,
-              transform: 'translate(-50%, -50%)',
-              transition: 'all 0.15s',
-            }}/>
+            <div
+              key={i}
+              onClick={() => onClickEntry(i)}
+              style={{
+                position: 'absolute',
+                left: `${toP(e.startYM)}%`,
+                top: '68%',
+                width: isActive || isHov ? 9 : 6,
+                height: isActive || isHov ? 9 : 6,
+                background: isActive ? '#FF1493' : isHov ? '#000' : '#fff',
+                border: `2px solid ${isActive ? '#FF1493' : isHov ? '#000' : '#CCFF00'}`,
+                cursor: 'pointer',
+                transform: 'translate(-50%, -50%)',
+                transition: 'all 0.15s',
+              }}
+            />
           )
         })}
 
@@ -169,7 +182,7 @@ function PacManTimeline({ entries, hoveredIdx }: { entries: CareerEntry[]; hover
           left: `${pacPct}%`,
           top: '40%',
           transform: 'translate(-50%, -50%)',
-          transition: hoveredIdx !== null ? 'left 0.45s cubic-bezier(0.16,1,0.3,1)' : 'none',
+          transition: 'left 1.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
         }}>
           <PacMan open={mouthOpen} size={28} />
         </div>
@@ -198,6 +211,7 @@ interface Props { body: string }
 
 export default function Career({ body }: Props) {
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null)
+  const [clickedIdx, setClickedIdx] = useState<number | null>(null)
   const entries = body.split('\n\n').filter(Boolean).map(parseEntry)
 
   return (
@@ -205,24 +219,31 @@ export default function Career({ body }: Props) {
       <DrawBox className="flex-1 flex flex-col bg-white overflow-hidden" fill>
         <ExhibitHeader num="02" title="CAREER_LOGS" sub="OPERATIONAL HISTORY · FIELD RECORD" />
 
-        <PacManTimeline entries={entries} hoveredIdx={hoveredIdx} />
+        <PacManTimeline
+          entries={entries}
+          hoveredIdx={hoveredIdx}
+          clickedIdx={clickedIdx}
+          onClickEntry={setClickedIdx}
+        />
 
         <div className="flex-1 flex flex-col divide-y-2 divide-black min-h-0">
           {entries.map((entry, i) => {
-            const isHov = hoveredIdx === i
+            const isHov     = hoveredIdx === i
+            const isClicked = clickedIdx === i
             return (
               <div
                 key={i}
                 tabIndex={0}
-                className="flex-1 grid grid-cols-[130px_1fr] md:grid-cols-[180px_1fr] min-h-0 focus:outline-none cursor-default"
+                className="flex-1 grid grid-cols-[130px_1fr] md:grid-cols-[180px_1fr] min-h-0 focus:outline-none cursor-pointer"
                 style={{
-                  background: isHov ? 'rgba(204,255,0,0.06)' : 'transparent',
+                  background: isClicked ? 'rgba(255,20,147,0.05)' : isHov ? 'rgba(204,255,0,0.06)' : 'transparent',
                   transform: isHov ? 'scale(1.012)' : 'scale(1)',
                   zIndex: isHov ? 10 : 0,
                   position: 'relative',
                   transition: 'transform 0.2s cubic-bezier(0.16,1,0.3,1), background 0.15s',
-                  borderLeft: isHov ? '4px solid #CCFF00' : '4px solid transparent',
+                  borderLeft: isClicked ? '4px solid #FF1493' : isHov ? '4px solid #CCFF00' : '4px solid transparent',
                 }}
+                onClick={() => setClickedIdx(i)}
                 onMouseEnter={() => setHoveredIdx(i)}
                 onMouseLeave={() => setHoveredIdx(null)}
                 onFocus={() => setHoveredIdx(i)}
