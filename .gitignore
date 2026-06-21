@@ -1,0 +1,37 @@
+# deps
+node_modules/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# build
+frontend/dist/
+backend/__pycache__/
+
+# env (절대 커밋 금지)
+.env
+backend/.env
+frontend/.env
+frontend/.env.production
+frontend/.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Vercel
+.vercel/
+
+# Playwright logs
+.playwright-mcp/
+
+# 임시 스크린샷
+*.png
+stage*.png
+three-*.png
+user-*.png

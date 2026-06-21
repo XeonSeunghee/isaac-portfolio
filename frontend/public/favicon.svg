@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <!-- background -->
+  <rect width="32" height="32" fill="#ffffff"/>
+
+  <!-- antenna -->
+  <rect x="14" y="0" width="4" height="4" fill="#000000"/>
+  <rect x="14" y="0" width="4" height="2" fill="#CCFF00"/>
+
+  <!-- head outline -->
+  <rect x="6"  y="4"  width="20" height="2" fill="#000000"/>
+  <rect x="6"  y="4"  width="2"  height="14" fill="#000000"/>
+  <rect x="24" y="4"  width="2"  height="14" fill="#000000"/>
+  <rect x="6"  y="16" width="20" height="2" fill="#000000"/>
+
+  <!-- eyes (lime) -->
+  <rect x="9"  y="8" width="5" height="4" fill="#CCFF00"/>
+  <rect x="18" y="8" width="5" height="4" fill="#CCFF00"/>
+
+  <!-- pupils -->
+  <rect x="10" y="9" width="2" height="2" fill="#000000"/>
+  <rect x="19" y="9" width="2" height="2" fill="#000000"/>
+
+  <!-- smile -->
+  <rect x="10" y="13" width="2"  height="2" fill="#000000"/>
+  <rect x="12" y="14" width="8"  height="2" fill="#000000"/>
+  <rect x="20" y="13" width="2"  height="2" fill="#000000"/>
+
+  <!-- neck -->
+  <rect x="13" y="18" width="6" height="2" fill="#000000"/>
+
+  <!-- body outline -->
+  <rect x="8"  y="20" width="16" height="2"  fill="#000000"/>
+  <rect x="8"  y="20" width="2"  height="10" fill="#000000"/>
+  <rect x="22" y="20" width="2"  height="10" fill="#000000"/>
+  <rect x="8"  y="30" width="16" height="2"  fill="#000000"/>
+
+  <!-- chest panel (lime) -->
+  <rect x="12" y="23" width="8" height="5" fill="#CCFF00"/>
+
+  <!-- arms -->
+  <rect x="4"  y="20" width="4" height="8" fill="#000000"/>
+  <rect x="24" y="20" width="4" height="8" fill="#000000"/>
+  <!-- hands (lime) -->
+  <rect x="4"  y="27" width="4" height="3" fill="#CCFF00"/>
+  <rect x="24" y="27" width="4" height="3" fill="#CCFF00"/>
+</svg>

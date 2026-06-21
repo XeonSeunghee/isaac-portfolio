@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>ISAAC_KIM // AI_ENG</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #ffffff;
+            color: #000000;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .brutalist-border {
+            border: 2px solid #000000;
+        }
+        .brutalist-border-thick {
+            border: 4px solid #000000;
+        }
+        .accent-fill {
+            background-color: #ccff00;
+        }
+        .retro-grid {
+            background-size: 20px 20px;
+            background-image: linear-gradient(to right, #f0f0f0 1px, transparent 1px),
+                              linear-gradient(to bottom, #f0f0f0 1px, transparent 1px);
+        }
+        .pixel-corners {
+            position: relative;
+        }
+        .pixel-corners::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            right: -6px;
+            width: 12px;
+            height: 12px;
+            background: #000000;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#ffffff",
+                        "surface": "#ffffff",
+                        "primary-container": "#ccff00",
+                        "on-primary-container": "#000000",
+                        "on-background": "#000000",
+                        "background": "#ffffff",
+                        "surface-container-low": "#ffffff",
+                        "on-surface": "#000000",
+                        "outline": "#000000"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "sm": "8px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "xl": "48px",
+                        "gutter": "20px",
+                        "margin-mobile": "16px",
+                        "margin-desktop": "40px"
+                    },
+                    "fontFamily": {
+                        "label-bold": ["JetBrains Mono"],
+                        "headline-xl": ["JetBrains Mono"],
+                        "code-sm": ["JetBrains Mono"],
+                        "body-lg": ["JetBrains Mono"],
+                        "label-mono": ["JetBrains Mono"],
+                        "headline-lg-mobile": ["JetBrains Mono"],
+                        "headline-lg": ["JetBrains Mono"],
+                        "body-md": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "label-bold": ["12px", {"lineHeight": "1", "fontWeight": "700"}],
+                        "headline-xl": ["48px", {"lineHeight": "1.1", "letterSpacing": "-0.04em", "fontWeight": "800"}],
+                        "code-sm": ["13px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "1.5", "fontWeight": "500"}],
+                        "label-mono": ["12px", {"lineHeight": "1", "letterSpacing": "0.05em", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "1.2", "fontWeight": "700"}],
+                        "headline-lg": ["32px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["14px", {"lineHeight": "1.6", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background selection:bg-primary-container selection:text-on-primary-container overflow-x-hidden">
+<!-- TopNavBar (JSON Override for Mobile Focus) -->
+<header class="fixed top-0 left-0 w-full h-16 bg-surface z-50 flex justify-between items-center px-margin-mobile border-b-2 border-on-background">
+<div class="font-headline-lg-mobile font-black tracking-tighter uppercase">
+            ISAAC_KIM
+        </div>
+<div class="flex gap-md">
+<span class="material-symbols-outlined text-on-background" data-icon="volume_up">volume_up</span>
+<span class="material-symbols-outlined text-on-background" data-icon="menu">menu</span>
+</div>
+</header>
+<!-- SideNavBar (Desktop version, hidden on mobile as per JSON) -->
+<nav class="hidden md:flex fixed left-0 top-0 h-full w-64 bg-surface flex-col border-r-2 border-on-background z-50">
+<div class="p-lg border-b-2 border-on-background">
+<h1 class="font-headline-lg font-black leading-none">ISAAC KIM</h1>
+<p class="font-label-mono text-xs opacity-60 mt-xs tracking-widest">AI_SYSTEMS_ARCHITECT</p>
+</div>
+<div class="flex-grow">
+<a class="flex items-center gap-md p-md bg-primary-container text-on-primary-container border-b-2 border-on-background -mr-0.5 font-label-bold uppercase tracking-widest" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span> About
+            </a>
+<a class="flex items-center gap-md p-md text-on-background border-b-2 border-on-background font-label-bold uppercase tracking-widest hover:bg-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="work">work</span> Career
+            </a>
+<a class="flex items-center gap-md p-md text-on-background border-b-2 border-on-background font-label-bold uppercase tracking-widest hover:bg-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="bolt">bolt</span> Impact
+            </a>
+<a class="flex items-center gap-md p-md text-on-background border-b-2 border-on-background font-label-bold uppercase tracking-widest hover:bg-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span> Skills
+            </a>
+<a class="flex items-center gap-md p-md text-on-background border-b-2 border-on-background font-label-bold uppercase tracking-widest hover:bg-primary-container transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="mail">mail</span> Contact
+            </a>
+</div>
+<div class="p-md border-t-2 border-on-background flex justify-between items-center font-label-mono">
+<span class="uppercase">Sound On</span>
+<span class="material-symbols-outlined" data-icon="volume_up">volume_up</span>
+</div>
+</nav>
+<!-- Main Content Canvas -->
+<main class="pt-16 md:pl-64 min-h-screen">
+<!-- Hero Section / Biography -->
+<section class="p-margin-mobile md:p-margin-desktop border-b-2 border-on-background bg-white relative overflow-hidden">
+<div class="max-w-2xl">
+<div class="inline-block bg-on-background text-white px-sm py-xs font-label-mono text-[10px] mb-md uppercase">Status: Available for Compute</div>
+<h2 class="font-headline-xl mb-lg leading-[0.9] uppercase">Engineering Intelligence<br/><span class="text-primary-container bg-black px-2">At Scale</span></h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-lg border-t-2 border-on-background pt-lg">
+<div>
+<p class="font-body-lg mb-md">
+                            I architect distributed AI systems that process petabytes of neural telemetry. My focus lies at the intersection of latency optimization and model interpretability.
+                        </p>
+<button class="bg-primary-container text-on-primary-container px-lg py-md border-2 border-on-background font-label-bold uppercase active:translate-y-0.5 transition-all shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]">
+                            Download_Manifesto.pdf
+                        </button>
+</div>
+<div class="flex flex-col gap-sm">
+<div class="border-2 border-on-background p-md font-code-sm">
+<span class="text-gray-400 font-bold uppercase block mb-1">Current_Stack</span>
+                            [ PyTorch / CUDA / Rust / K8s / ArgoCD ]
+                        </div>
+<div class="border-2 border-on-background p-md font-code-sm">
+<span class="text-gray-400 font-bold uppercase block mb-1">Local_Time</span>
+<span id="digital-clock">00:00:00 UTC</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Impact Stats / Metrics -->
+<section class="border-b-2 border-on-background">
+<div class="grid grid-cols-2 md:grid-cols-4">
+<div class="border-r-2 border-on-background p-lg flex flex-col items-center justify-center text-center">
+<span class="font-headline-xl text-primary-container [text-shadow:2px_2px_0_#000]">99.9</span>
+<span class="font-label-mono text-xs uppercase font-bold">Uptime_Reliability</span>
+</div>
+<div class="border-r-2 border-on-background p-lg flex flex-col items-center justify-center text-center bg-on-background text-white">
+<span class="font-headline-xl">42M</span>
+<span class="font-label-mono text-xs uppercase font-bold">Req_Per_Minute</span>
+</div>
+<div class="border-r-2 md:border-r-2 border-on-background p-lg flex flex-col items-center justify-center text-center">
+<span class="font-headline-xl text-primary-container [text-shadow:2px_2px_0_#000]">0.4s</span>
+<span class="font-label-mono text-xs uppercase font-bold">Inference_Latency</span>
+</div>
+<div class="p-lg flex flex-col items-center justify-center text-center">
+<span class="font-headline-xl">12</span>
+<span class="font-label-mono text-xs uppercase font-bold">Core_Patents</span>
+</div>
+</div>
+</section>
+<!-- Career History -->
+<section class="p-margin-mobile md:p-margin-desktop border-b-2 border-on-background">
+<h3 class="font-headline-lg-mobile md:font-headline-lg uppercase mb-xl flex items-center gap-sm">
+<span class="w-8 h-8 bg-on-background text-white flex items-center justify-center font-bold">01</span>
+                Career_Chronology
+            </h3>
+<div class="space-y-gutter">
+<!-- Job Item -->
+<div class="border-2 border-on-background p-md md:p-lg flex flex-col md:flex-row justify-between gap-md relative">
+<div class="absolute -top-3 left-4 bg-white border-2 border-on-background px-sm py-xs font-label-mono text-[10px]">2022 - PRESENT</div>
+<div>
+<h4 class="font-headline-lg-mobile uppercase font-black">Principal_Architect</h4>
+<p class="font-label-bold text-primary-container bg-black px-2 inline-block">NEURAL_NET_GLOBAL</p>
+</div>
+<div class="md:max-w-md">
+<p class="font-body-md mb-md">Leading the scale-out of generative vision models across multi-region GPU clusters. Reduced cold-start overhead by 45% using custom orchestration drivers.</p>
+<div class="flex flex-wrap gap-xs">
+<span class="border border-on-background px-2 py-1 font-code-sm text-[11px] uppercase">Distributed_Systems</span>
+<span class="border border-on-background px-2 py-1 font-code-sm text-[11px] uppercase">Triton_Server</span>
+</div>
+</div>
+</div>
+<!-- Job Item -->
+<div class="border-2 border-on-background p-md md:p-lg flex flex-col md:flex-row justify-between gap-md relative">
+<div class="absolute -top-3 left-4 bg-white border-2 border-on-background px-sm py-xs font-label-mono text-[10px]">2019 - 2022</div>
+<div>
+<h4 class="font-headline-lg-mobile uppercase font-black">Senior_ML_Engineer</h4>
+<p class="font-label-bold text-primary-container bg-black px-2 inline-block">SYNTH_VOID_LABS</p>
+</div>
+<div class="md:max-w-md">
+<p class="font-body-md mb-md">Developed low-bit quantization techniques for edge device deployment. Published 3 papers on efficient transformer architectures.</p>
+<div class="flex flex-wrap gap-xs">
+<span class="border border-on-background px-2 py-1 font-code-sm text-[11px] uppercase">Quantization</span>
+<span class="border border-on-background px-2 py-1 font-code-sm text-[11px] uppercase">TensorRT</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Tech Stack / Skills -->
+<section class="p-margin-mobile md:p-margin-desktop bg-on-background text-white">
+<h3 class="font-headline-lg-mobile md:font-headline-lg uppercase mb-xl flex items-center gap-sm">
+<span class="w-8 h-8 bg-primary-container text-on-background flex items-center justify-center font-bold">02</span>
+                System_Capabilities
+            </h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<!-- Skill Category -->
+<div class="border-2 border-white p-md">
+<h5 class="font-label-bold uppercase mb-md border-b border-white pb-sm">Core_Logic</h5>
+<ul class="font-code-sm space-y-sm">
+<li class="flex justify-between"><span>PyTorch</span> <span>[88%]</span></li>
+<div class="w-full h-2 border border-white p-[1px]"><div class="h-full bg-primary-container w-[88%]"></div></div>
+<li class="flex justify-between"><span>TensorFlow</span> <span>[72%]</span></li>
+<div class="w-full h-2 border border-white p-[1px]"><div class="h-full bg-primary-container w-[72%]"></div></div>
+<li class="flex justify-between"><span>JAX</span> <span>[65%]</span></li>
+<div class="w-full h-2 border border-white p-[1px]"><div class="h-full bg-primary-container w-[65%]"></div></div>
+</ul>
+</div>
+<!-- Skill Category -->
+<div class="border-2 border-white p-md">
+<h5 class="font-label-bold uppercase mb-md border-b border-white pb-sm">Infrastructure</h5>
+<ul class="font-code-sm space-y-sm">
+<li class="flex justify-between"><span>Kubernetes</span> <span>[94%]</span></li>
+<div class="w-full h-2 border border-white p-[1px]"><div class="h-full bg-primary-container w-[94%]"></div></div>
+<li class="flex justify-between"><span>Docker</span> <span>[98%]</span></li>
+<div class="w-full h-2 border border-white p-[1px]"><div class="h-full bg-primary-container w-[98%]"></div></div>
+<li class="flex justify-between"><span>Terraform</span> <span>[80%]</span></li>
+<div class="w-full h-2 border border-white p-[1px]"><div class="h-full bg-primary-container w-[80%]"></div></div>
+</ul>
+</div>
+<!-- Skill Category -->
+<div class="border-2 border-white p-md">
+<h5 class="font-label-bold uppercase mb-md border-b border-white pb-sm">Hardware</h5>
+<ul class="font-code-sm space-y-sm">
+<li class="flex justify-between"><span>CUDA_C++</span> <span>[78%]</span></li>
+<div class="w-full h-2 border border-white p-[1px]"><div class="h-full bg-primary-container w-[78%]"></div></div>
+<li class="flex justify-between"><span>FPGA_VHDL</span> <span>[42%]</span></li>
+<div class="w-full h-2 border border-white p-[1px]"><div class="h-full bg-primary-container w-[42%]"></div></div>
+<li class="flex justify-between"><span>ARM_Neon</span> <span>[60%]</span></li>
+<div class="w-full h-2 border border-white p-[1px]"><div class="h-full bg-primary-container w-[60%]"></div></div>
+</ul>
+</div>
+</div>
+</section>
+<!-- Final Contact CTA -->
+<section class="p-margin-mobile md:p-margin-desktop text-center bg-white border-b-2 border-on-background">
+<h2 class="font-headline-xl uppercase mb-lg">Ready_To_Ship?</h2>
+<p class="font-body-lg max-w-xl mx-auto mb-xl">Currently vetting new collaborations for Q4 2024. Response latency is approx 4.2 hours.</p>
+<div class="flex flex-col md:flex-row justify-center gap-md">
+<button class="bg-black text-white px-xl py-md font-label-bold uppercase border-2 border-black hover:bg-primary-container hover:text-black transition-all">
+                    INIT_COMMS
+                </button>
+<button class="bg-white text-black px-xl py-md font-label-bold uppercase border-2 border-black hover:bg-black hover:text-white transition-all">
+                    VIEW_GITHUB
+                </button>
+</div>
+</section>
+<!-- Footer (JSON) -->
+<footer class="flex flex-col md:flex-row justify-between items-center px-margin-desktop py-md gap-sm border-t-2 border-on-background bg-surface-container-low">
+<div class="font-label-mono text-label-mono uppercase font-bold">
+                ©2024 ISAAC KIM [V1.0.4]
+            </div>
+<div class="flex gap-lg font-code-sm text-code-sm">
+<a class="text-on-surface hover:text-primary transition-colors" href="#">GitHub</a>
+<a class="text-on-surface hover:text-primary transition-colors" href="#">LinkedIn</a>
+<a class="text-on-surface hover:text-primary transition-colors" href="#">Source</a>
+</div>
+</footer>
+</main>
+<script>
+        // Micro-interaction: Digital Clock
+        function updateClock() {
+            const now = new Date();
+            const time = now.toISOString().split('T')[1].split('.')[0] + ' UTC';
+            document.getElementById('digital-clock').textContent = time;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Terminal-like logging interaction on scroll
+        window.addEventListener('scroll', () => {
+            const scrollPos = Math.round(window.scrollY);
+            console.log(`[CORE] Scroll offset: ${scrollPos}px | DOM Health: 100%`);
+        });
+    </script>
+</body></html>
