@@ -141,7 +141,7 @@ LAYOUT
 ---
 
 ```
-CONTACT ▶  kingbambbang2@gmail.com
+CONTACT ▶  seunghee.jn@gmail.com
 DEPLOY  ▶  https://isaac-portfolio-phi.vercel.app
 GITHUB  ▶  github.com/xeonsnee/isaac-portfolio
 ```
