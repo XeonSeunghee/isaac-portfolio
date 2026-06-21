@@ -4,13 +4,37 @@
 
 * {
   border-radius: 0 !important;
-  cursor: none !important;
+}
+
+/* 데스크탑에서만 커서 숨김 */
+@media (min-width: 768px) {
+  * { cursor: none !important; }
 }
 
 html {
   scroll-behavior: smooth;
-  scroll-snap-type: y mandatory;
-  overflow-y: scroll;
+}
+
+/* 데스크탑: 세로 스크롤 스냅 */
+@media (min-width: 768px) {
+  html {
+    scroll-snap-type: y mandatory;
+    overflow-y: scroll;
+  }
+}
+
+/* 모바일: html/body 스크롤 잠금 (캐러셀이 담당) */
+@media (max-width: 767px) {
+  html, body {
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+    position: fixed;
+  }
+
+  /* 캐러셀 스크롤바 숨김 */
+  .mobile-carousel::-webkit-scrollbar { display: none; }
+  .mobile-carousel { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
 /* 스냅 섹션 공통 */

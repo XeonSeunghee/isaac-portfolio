@@ -42,10 +42,10 @@ export default function CursorFollower() {
 
   return (
     <>
-      {/* 조준 링 (원) */}
+      {/* 조준 링 — 데스크탑 전용 */}
       <div
         ref={ringRef}
-        className="fixed top-0 left-0 pointer-events-none z-[9998]"
+        className="hidden md:block fixed top-0 left-0 pointer-events-none z-[9998]"
         style={{
           width: RING_SIZE,
           height: RING_SIZE,
@@ -56,10 +56,10 @@ export default function CursorFollower() {
           opacity: 0.85,
         }}
       />
-      {/* 중심 점 */}
+      {/* 중심 점 — 데스크탑 전용 */}
       <div
         ref={dotRef}
-        className="fixed top-0 left-0 pointer-events-none z-[9999]"
+        className="hidden md:block fixed top-0 left-0 pointer-events-none z-[9999]"
         style={{
           width: DOT_SIZE,
           height: DOT_SIZE,

@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react'
 import api from '../api/client'
 import { Section } from '../types/api'
 import Sidebar from '../components/Sidebar'
-import MobileNav from '../components/MobileNav'
+import MobileLayout from '../components/MobileLayout'
 import CursorFollower from '../components/CursorFollower'
 import DrawBox from '../components/DrawBox'
-import About from '../components/sections/About'
-import Career from '../components/sections/Career'
-import Impact from '../components/sections/Impact'
-import Skills from '../components/sections/Skills'
+import About   from '../components/sections/About'
+import Career  from '../components/sections/Career'
+import Impact  from '../components/sections/Impact'
+import Skills  from '../components/sections/Skills'
 import Contact from '../components/sections/Contact'
 
 const FALLBACK: Record<string, Section> = {
@@ -19,8 +19,22 @@ const FALLBACK: Record<string, Section> = {
   contact: { id: 5, key: 'contact', title: 'CONTACT', body: '',           updated_at: '' },
 }
 
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(query).matches
+  )
+  useEffect(() => {
+    const mql = window.matchMedia(query)
+    const handler = (e: MediaQueryListEvent) => setMatches(e.matches)
+    mql.addEventListener('change', handler)
+    return () => mql.removeEventListener('change', handler)
+  }, [query])
+  return matches
+}
+
 export default function Home() {
   const [sections, setSections] = useState<Record<string, Section>>(FALLBACK)
+  const isMobile = useMediaQuery('(max-width: 767px)')
 
   useEffect(() => {
     api.get<Section[]>('/sections').then((res) => {
@@ -32,23 +46,26 @@ export default function Home() {
 
   const get = (key: string) => sections[key] ?? FALLBACK[key]
 
+  // ── 모바일: 가로 스와이프 캐러셀 ──────────────────────────────────
+  if (isMobile) {
+    return <MobileLayout get={get} />
+  }
+
+  // ── 데스크탑: 세로 스크롤 ────────────────────────────────────────
   return (
     <div className="flex min-h-screen bg-white text-black font-mono">
       <CursorFollower />
       <Sidebar />
-      <MobileNav />
 
-      <main className="flex-grow md:ml-64 px-3 md:px-4 py-3 mt-16 md:mt-0 retro-grid flex flex-col gap-2">
+      <main className="flex-grow md:ml-64 px-3 md:px-4 py-3 retro-grid flex flex-col gap-2">
 
         {/* ── Hero ── */}
         <DrawBox className="snap-section min-h-screen flex flex-col bg-white" fill>
-          {/* 상단 바 */}
           <div className="flex justify-between items-center px-6 py-3 border-b-2 border-black text-[10px] font-mono uppercase tracking-widest opacity-40">
             <span>SUBJECT: ISAAC_KIM // V1.0.0</span>
-            <span className="hidden md:block">SYS: STABLE · PORT: 8000</span>
+            <span>SYS: STABLE · PORT: 8000</span>
           </div>
 
-          {/* 메인 */}
           <div className="flex-1 flex flex-col justify-center px-6 md:px-12 py-8">
             <h1 className="font-mono font-black leading-[0.9] tracking-tighter mb-6
                            text-[clamp(2.5rem,9vw,6.5rem)]">
@@ -71,7 +88,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* 하단 힌트 */}
           <div className="flex justify-between items-center px-6 py-3 border-t-2 border-black text-[10px] font-mono uppercase tracking-widest">
             <span className="opacity-30">SCROLL TO EXPLORE</span>
             <span className="text-accent animate-bounce">↓</span>
@@ -87,7 +103,9 @@ export default function Home() {
         <footer className="flex flex-col md:flex-row justify-between items-center py-4 gap-2 border-t-2 border-black bg-white px-6">
           <div className="font-mono text-xs font-black uppercase">ISAAC KIM [V1.0.0]</div>
           <div className="flex gap-6">
-            <a href="#" className="font-mono text-xs hover:text-accent transition-colors">GitHub</a>
+            <a href="https://github.com/XeonSeunghee/isaac-portfolio"
+               target="_blank" rel="noopener noreferrer"
+               className="font-mono text-xs hover:text-accent transition-colors">GitHub</a>
             <a href="#" className="font-mono text-xs hover:text-accent transition-colors">LinkedIn</a>
             <a href="/admin" className="font-mono text-xs opacity-30 hover:opacity-100 transition-opacity">Admin</a>
           </div>
