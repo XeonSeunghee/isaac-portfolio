@@ -113,8 +113,8 @@ function UndertaleDialogue({ body }: { body: string }) {
     <div
       ref={ref}
       style={{
-        background: '#0a0a0a',
-        border: '3px solid #e0e0e0',
+        background: '#CCFF00',
+        border: '3px solid #000',
         display: 'flex',
         position: 'relative',
         gap: 0,
@@ -126,7 +126,7 @@ function UndertaleDialogue({ body }: { body: string }) {
         flex: 1,
         padding: '14px 16px 20px',
         fontFamily: 'JetBrains Mono, monospace',
-        color: '#ffffff',
+        color: '#000000',
         fontSize: 13,
         lineHeight: 1.85,
         whiteSpace: 'pre-wrap',
@@ -135,9 +135,9 @@ function UndertaleDialogue({ body }: { body: string }) {
         position: 'relative',
       }}>
         {displayed}
-        {/* 타이핑 중: 라임 커서 */}
+        {/* 타이핑 중: 검은 커서 */}
         {!done && (
-          <span style={{ color: '#CCFF00', opacity: blink ? 1 : 0 }}>▌</span>
+          <span style={{ color: '#000', opacity: blink ? 1 : 0 }}>▌</span>
         )}
         {/* 완료: ▼ 표시 */}
         {done && (
@@ -145,7 +145,7 @@ function UndertaleDialogue({ body }: { body: string }) {
             position: 'absolute',
             bottom: 8,
             right: 8,
-            color: '#fff',
+            color: '#000',
             fontSize: 9,
             opacity: blink ? 1 : 0,
             fontFamily: 'JetBrains Mono, monospace',
@@ -154,11 +154,11 @@ function UndertaleDialogue({ body }: { body: string }) {
       </div>
 
       {/* 세로 구분선 */}
-      <div style={{ width: 2, background: '#e0e0e0', flexShrink: 0 }} />
+      <div style={{ width: 2, background: '#000', flexShrink: 0 }} />
 
       {/* 우: 이삭 얼굴 + 이름 */}
       <div style={{
-        background: '#111',
+        background: '#000',
         padding: '14px 16px',
         display: 'flex',
         flexDirection: 'column',
@@ -178,14 +178,14 @@ function UndertaleDialogue({ body }: { body: string }) {
         }}>ISAAC</span>
       </div>
 
-      {/* 하단 빨간 라인 (Undertale 시그니처) */}
+      {/* 하단 강조 라인 */}
       <div style={{
         position: 'absolute',
         bottom: 0,
         left: 0,
         right: 0,
         height: 3,
-        background: '#cc0000',
+        background: '#000',
       }} />
     </div>
   )
