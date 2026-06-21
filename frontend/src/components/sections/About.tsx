@@ -30,22 +30,15 @@ export default function About({ body }: Props) {
   const lastIdx    = useRef(-1)
   const sceneRef   = useRef<HTMLDivElement>(null)
 
-  // 로봇 클릭: Three.js 영역 안 랜덤 위치에 말풍선
-  const handleRobotClick = useCallback(() => {
+  // 로봇 클릭: Three.js가 투영한 건물 꼭대기 좌표(씬 상대)에 말풍선
+  const handleRobotClick = useCallback((screenX: number, screenY: number) => {
     let idx: number
     do {
       idx = Math.floor(Math.abs(Math.sin(Date.now() * 0.001)) * DIALOGUES.length) % DIALOGUES.length
     } while (idx === lastIdx.current && DIALOGUES.length > 1)
     lastIdx.current = idx
 
-    const el = sceneRef.current
-    const BUBBLE_W = 240, BUBBLE_H = 110, PAD = 16
-    const maxX = el ? el.clientWidth  - BUBBLE_W - PAD : 300
-    const maxY = el ? el.clientHeight - BUBBLE_H - PAD : 200
-    const rx = PAD + Math.random() * Math.max(0, maxX - PAD)
-    const ry = PAD + Math.random() * Math.max(0, maxY - PAD)
-
-    setBubblePos({ x: rx, y: ry })
+    setBubblePos({ x: screenX, y: screenY })
     setBubble({ text: DIALOGUES[idx], id: Date.now() })
     if (timerRef.current) clearTimeout(timerRef.current)
     timerRef.current = setTimeout(() => setBubble(null), 4500)
@@ -53,8 +46,14 @@ export default function About({ body }: Props) {
 
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current) }, [])
 
-  const bLeft = bubblePos?.x ?? 0
-  const bTop  = bubblePos?.y ?? 0
+  // 말풍선을 앵커 위에 표시 (위로 나오게), 경계 클램핑
+  const sceneW = sceneRef.current?.clientWidth  ?? 640
+  const sceneH = sceneRef.current?.clientHeight ?? 400
+  const BUBBLE_W = 240, BUBBLE_H = 130
+  const bLeft = bubblePos ? Math.max(8, Math.min(bubblePos.x - BUBBLE_W / 2, sceneW - BUBBLE_W - 8)) : 0
+  const rawTop = bubblePos ? bubblePos.y - BUBBLE_H - 14 : 0
+  const bTop  = bubblePos ? (rawTop >= 8 ? rawTop : bubblePos.y + 14) : 0
+  const tailUp = bubblePos ? (rawTop >= 8) : true  // 꼬리 방향: 아래=앵커 위, 위=앵커 아래
 
   return (
     <section id="about" className="snap-section mb-2 min-h-screen flex flex-col">
@@ -102,10 +101,10 @@ export default function About({ body }: Props) {
                   className="absolute top-2 right-2.5 font-mono text-[11px] opacity-30 hover:opacity-100 transition-opacity"
                 >✕</button>
               </div>
-              {/* 꼬리 — 아래쪽 중앙 (로봇 머리 방향) */}
+              {/* 꼬리 — 건물 앵커 방향 */}
               <div style={{
                 position: 'absolute',
-                bottom: -9,
+                ...(tailUp ? { bottom: -9 } : { top: -9 }),
                 left: '50%',
                 marginLeft: -7,
                 width: 14,
@@ -113,7 +112,7 @@ export default function About({ body }: Props) {
                 background: '#fff',
                 borderRight: '2px solid #000',
                 borderBottom: '2px solid #000',
-                transform: 'rotate(45deg)',
+                transform: tailUp ? 'rotate(45deg)' : 'rotate(225deg)',
               }}/>
             </div>
           )}

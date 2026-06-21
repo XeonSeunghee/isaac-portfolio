@@ -166,14 +166,18 @@ function addNeuralNetwork(scene: THREE.Scene, M: ReturnType<typeof mats>, tick: 
   })
 }
 
-// returns group for raycasting
-function addRobot(
-  scene: THREE.Scene,
-  M: ReturnType<typeof mats>,
-  tick: Array<(t: number) => void>
-): THREE.Group {
-  const group = new THREE.Group()
+// ── Robot ─────────────────────────────────────────────────────────────────
+interface RobotParts {
+  group:    THREE.Group
+  leftArm:  THREE.Group   // pivot at shoulder
+  rightArm: THREE.Group
+  eyeL:     THREE.Mesh
+  eyeR:     THREE.Mesh
+  antTip:   THREE.Mesh
+}
 
+function buildRobot(scene: THREE.Scene, M: ReturnType<typeof mats>): RobotParts {
+  const group = new THREE.Group()
   const box = (w: number, h: number, d: number, mat: THREE.Material, edgeMat: THREE.LineBasicMaterial) => {
     const geo = new THREE.BoxGeometry(w, h, d)
     const mesh = new THREE.Mesh(geo, mat)
@@ -181,14 +185,17 @@ function addRobot(
     return mesh
   }
 
+  // Body
   const body = box(0.7, 0.9, 0.45, M.wire, M.edge)
   body.position.y = 0.45
   group.add(body)
 
+  // Head
   const head = box(0.5, 0.45, 0.42, M.wire, M.edge)
   head.position.y = 1.15
   group.add(head)
 
+  // Eyes
   const eyeMat = new THREE.MeshBasicMaterial({ color: 0xccff00 })
   const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.04), eyeMat)
   const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.04), eyeMat)
@@ -196,10 +203,10 @@ function addRobot(
   eyeR.position.set( 0.13, 1.18, 0.23)
   group.add(eyeL, eyeR)
 
+  // Antenna
   const ant = box(0.06, 0.35, 0.06, M.wire, M.edge)
   ant.position.set(0, 1.56, 0)
   group.add(ant)
-
   const antTip = new THREE.Mesh(
     new THREE.SphereGeometry(0.07, 6, 6),
     new THREE.MeshBasicMaterial({ color: 0xccff00 })
@@ -207,21 +214,29 @@ function addRobot(
   antTip.position.set(0, 1.76, 0)
   group.add(antTip)
 
-  ;[-1, 1].forEach((side) => {
-    const arm = box(0.18, 0.65, 0.18, M.wire, M.edge)
-    arm.position.set(side * 0.46, 0.52, 0)
-    group.add(arm)
+  // Arms — pivot at shoulder so we can rotate them up for banzai
+  const makeArm = (side: -1 | 1) => {
+    const pivot = new THREE.Group()
+    pivot.position.set(side * 0.46, 0.9, 0)
+    const armMesh = box(0.18, 0.65, 0.18, M.wire, M.edge)
+    armMesh.position.set(0, -0.32, 0)
     const hand = box(0.22, 0.2, 0.22, M.accent, M.accentEdge)
-    hand.position.set(side * 0.46, 0.12, 0)
-    group.add(hand)
-  })
+    hand.position.set(0, -0.77, 0)
+    pivot.add(armMesh, hand)
+    return pivot
+  }
+  const leftArm  = makeArm(-1)
+  const rightArm = makeArm(1)
+  group.add(leftArm, rightArm)
 
+  // Legs
   ;[-1, 1].forEach((side) => {
     const leg = box(0.22, 0.55, 0.22, M.wire, M.edge)
     leg.position.set(side * 0.22, -0.27, 0)
     group.add(leg)
   })
 
+  // Chest panel
   const panel = new THREE.Mesh(
     new THREE.BoxGeometry(0.28, 0.18, 0.02),
     new THREE.MeshBasicMaterial({ color: 0xccff00, transparent: true, opacity: 0.8 })
@@ -232,18 +247,7 @@ function addRobot(
   group.position.set(3.5, 0.55, -3.5)
   scene.add(group)
 
-  const baseY = group.position.y
-  tick.push((t) => {
-    group.position.y = baseY + Math.sin(t * 1.1) * 0.1
-    group.rotation.y = Math.sin(t * 0.3) * 0.25 - 0.4
-    const p = 1 + Math.sin(t * 3.0) * 0.15
-    antTip.scale.setScalar(p)
-    const blink = Math.sin(t * 1.7) > 0.92
-    eyeL.scale.y = blink ? 0.1 : 1
-    eyeR.scale.y = blink ? 0.1 : 1
-  })
-
-  return group
+  return { group, leftArm, rightArm, eyeL, eyeR, antTip }
 }
 
 function addStarfield(scene: THREE.Scene, tick: Array<(t: number) => void>) {
@@ -280,14 +284,43 @@ function addStarfield(scene: THREE.Scene, tick: Array<(t: number) => void>) {
   })
 }
 
+// 말풍선 앵커: 각 건물/오브젝트 꼭대기 world 좌표
+const BUBBLE_ANCHORS = [
+  new THREE.Vector3(  0,   1.95,  0   ),   // 중앙 큰 큐브 꼭대기
+  new THREE.Vector3(  2.2, 1.10,  0   ),   // 작은 큐브
+  new THREE.Vector3( -2.2, 1.50,  0   ),
+  new THREE.Vector3(  0,   1.00,  2.2 ),
+  new THREE.Vector3(  0,   1.30, -2.2 ),
+  new THREE.Vector3( -2.2, 1.10,  2.2 ),
+  new THREE.Vector3( -4.2, 2.55,  0.5 ),   // 서버랙 꼭대기
+  new THREE.Vector3(  4.0, 1.65, -0.5 ),   // 모니터 위
+  new THREE.Vector3(  4.0, 1.65,  2.0 ),
+]
+
+// 로봇 배회 웨이포인트 (건물 사이 통로)
+const WAYPOINTS = [
+  new THREE.Vector3( 3.5,  0.55, -3.5),
+  new THREE.Vector3( 1.8,  0.55, -2.0),
+  new THREE.Vector3( 0.6,  0.55,  0.6),
+  new THREE.Vector3(-1.5,  0.55,  1.5),
+  new THREE.Vector3( 1.5,  0.55,  2.8),
+  new THREE.Vector3( 3.0,  0.55,  1.5),
+  new THREE.Vector3(-1.5,  0.55, -2.0),
+  new THREE.Vector3( 0.0,  0.55, -3.5),
+]
+
+const ROBOT_BASE_Y  = 0.55
+const WALK_SPEED    = 0.60  // units/sec
+const CELEBRATE_DUR = 2.2   // sec
+const CELEBRATE_JUMPS = 3   // 점프 횟수
+
 interface Props {
-  onRobotClick?: () => void
+  onRobotClick?: (x: number, y: number) => void
 }
 
 export default function IsometricScene({ onRobotClick }: Props) {
   const mountRef = useRef<HTMLDivElement>(null)
-  const cbRef   = useRef(onRobotClick)
-
+  const cbRef    = useRef(onRobotClick)
   useEffect(() => { cbRef.current = onRobotClick }, [onRobotClick])
 
   useEffect(() => {
@@ -308,11 +341,9 @@ export default function IsometricScene({ onRobotClick }: Props) {
       0.01, 200
     )
 
-    // Spherical orbit state
     const R = Math.sqrt(12 * 12 + 10 * 10 + 12 * 12)
     let theta = Math.PI / 4
     let phi   = Math.acos(10 / R)
-
     const updateCamera = () => {
       camera.position.set(
         R * Math.sin(phi) * Math.sin(theta),
@@ -327,6 +358,7 @@ export default function IsometricScene({ onRobotClick }: Props) {
     renderer.setSize(w, h)
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     mount.appendChild(renderer.domElement)
+    const canvas = renderer.domElement
 
     const M    = mats()
     const tick: Array<(t: number) => void> = []
@@ -335,19 +367,114 @@ export default function IsometricScene({ onRobotClick }: Props) {
     addServerRacks(scene, M, tick)
     addMonitors(scene, M, tick)
     addNeuralNetwork(scene, M, tick)
-    const robotGroup = addRobot(scene, M, tick)
+    const robot = buildRobot(scene, M)
     addStarfield(scene, tick)
 
+    // ── Robot state machine ───────────────────────────────────────
+    let mode: 'walk' | 'idle' | 'celebrate' = 'walk'
+    let wpIdx       = 0
+    let idleTimer   = 0
+    let celebrateEnd = 0
+    let robotRotY   = Math.atan2(-1, -1)  // initial facing direction
+
     const clock = new THREE.Clock()
+    let prevT = 0
     let frameId: number
+
     const animate = () => {
       frameId = requestAnimationFrame(animate)
-      const t = clock.getElapsedTime()
+      const t  = clock.getElapsedTime()
+      const dt = Math.min(t - prevT, 0.05)
+      prevT = t
+
+      // 건물 / 별 애니메이션
       tick.forEach((fn) => fn(t))
+
+      // 눈 깜박임
+      const blink = Math.sin(t * 1.7) > 0.92
+      robot.eyeL.scale.y = blink ? 0.1 : 1
+      robot.eyeR.scale.y = blink ? 0.1 : 1
+
+      // 안테나 펄스
+      robot.antTip.scale.setScalar(1 + Math.sin(t * 3.0) * 0.15)
+
+      // ── 만세 (celebrate) ─────────────────────────────────────
+      if (mode === 'celebrate') {
+        const ct = t - (celebrateEnd - CELEBRATE_DUR)
+        // 방방 점프: CELEBRATE_JUMPS회
+        robot.group.position.y = ROBOT_BASE_Y
+          + Math.abs(Math.sin(ct * Math.PI * CELEBRATE_JUMPS / CELEBRATE_DUR)) * 0.45
+
+        // 팔 올리기 (x축 회전 → 위로, z축 → 바깥으로)
+        robot.leftArm.rotation.x  += (-2.3 - robot.leftArm.rotation.x)  * 0.18
+        robot.rightArm.rotation.x += (-2.3 - robot.rightArm.rotation.x) * 0.18
+        robot.leftArm.rotation.z  += (-0.5 - robot.leftArm.rotation.z)  * 0.18
+        robot.rightArm.rotation.z += ( 0.5 - robot.rightArm.rotation.z) * 0.18
+
+        if (t >= celebrateEnd) {
+          mode = 'walk'
+          robot.group.position.y = ROBOT_BASE_Y
+        }
+        renderer.render(scene, camera)
+        return
+      }
+
+      // ── 배회 (walk / idle) ────────────────────────────────────
+      const wp  = WAYPOINTS[wpIdx]
+      const dx  = wp.x - robot.group.position.x
+      const dz  = wp.z - robot.group.position.z
+      const dist = Math.sqrt(dx * dx + dz * dz)
+
+      if (mode === 'idle') {
+        idleTimer -= dt
+        robot.group.position.y = ROBOT_BASE_Y + Math.sin(t * 1.1) * 0.06
+        // 주변 둘러보기
+        robot.group.rotation.y += (Math.sin(t * 0.5) * 0.7 - robot.group.rotation.y) * 0.015
+        // 팔 자연스러운 idle swing
+        robot.leftArm.rotation.x  += (Math.sin(t * 0.9) * 0.12 - robot.leftArm.rotation.x)  * 0.04
+        robot.rightArm.rotation.x += (-Math.sin(t * 0.9) * 0.12 - robot.rightArm.rotation.x) * 0.04
+        robot.leftArm.rotation.z  += (0 - robot.leftArm.rotation.z)  * 0.05
+        robot.rightArm.rotation.z += (0 - robot.rightArm.rotation.z) * 0.05
+
+        if (idleTimer <= 0) {
+          wpIdx = (wpIdx + 1) % WAYPOINTS.length
+          mode  = 'walk'
+        }
+      } else {
+        // walk
+        if (dist < 0.12) {
+          // 웨이포인트 도착 → idle 잠깐
+          const hashV = Math.abs(Math.sin(t * 37.3)) // deterministic fake-random
+          idleTimer = 0.4 + hashV * 1.6
+          mode = 'idle'
+        } else {
+          const ndx = dx / dist
+          const ndz = dz / dist
+          robot.group.position.x += ndx * WALK_SPEED * dt
+          robot.group.position.z += ndz * WALK_SPEED * dt
+
+          // 이동 방향을 바라봄 (각도 보간, wrap 처리)
+          const targetRot = Math.atan2(ndx, ndz)
+          const diff = ((targetRot - robotRotY + Math.PI * 3) % (Math.PI * 2)) - Math.PI
+          robotRotY += diff * 0.12
+          robot.group.rotation.y = robotRotY
+
+          // 걷기 바운스
+          robot.group.position.y = ROBOT_BASE_Y + Math.abs(Math.sin(t * 5.5)) * 0.04
+
+          // 팔 스윙 (좌우 반대 위상)
+          robot.leftArm.rotation.x  += ( Math.sin(t * 5.5) * 0.38 - robot.leftArm.rotation.x)  * 0.22
+          robot.rightArm.rotation.x += (-Math.sin(t * 5.5) * 0.38 - robot.rightArm.rotation.x) * 0.22
+          robot.leftArm.rotation.z  += (0 - robot.leftArm.rotation.z)  * 0.1
+          robot.rightArm.rotation.z += (0 - robot.rightArm.rotation.z) * 0.1
+        }
+      }
+
       renderer.render(scene, camera)
     }
     animate()
 
+    // ── Resize ───────────────────────────────────────────────────
     const onResize = () => {
       const nw = mount.clientWidth
       const nh = mount.clientHeight
@@ -359,10 +486,9 @@ export default function IsometricScene({ onRobotClick }: Props) {
     }
     window.addEventListener('resize', onResize)
 
-    // ── Orbit drag ────────────────────────────────────────────────
+    // ── Orbit drag ───────────────────────────────────────────────
     let isDragging = false
     let lastX = 0, lastY = 0, dragTotal = 0
-    const canvas = renderer.domElement
 
     const onPD = (e: PointerEvent) => {
       isDragging = true; lastX = e.clientX; lastY = e.clientY; dragTotal = 0
@@ -383,25 +509,48 @@ export default function IsometricScene({ onRobotClick }: Props) {
       try { canvas.releasePointerCapture(e.pointerId) } catch { /* ignore */ }
     }
 
-    // ── Robot click (raycasting) ──────────────────────────────────
+    // ── Hover cursor ─────────────────────────────────────────────
     const raycaster = new THREE.Raycaster()
-    const onClick = (e: MouseEvent) => {
-      if (dragTotal > 6) return   // was a drag, not a click
+    const onMM = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect()
       const mouse = new THREE.Vector2(
-        ((e.clientX - rect.left)  / rect.width)  * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1
+        (e.clientX - rect.left) / rect.width  *  2 - 1,
+       -(e.clientY - rect.top)  / rect.height *  2 + 1
       )
       raycaster.setFromCamera(mouse, camera)
-      const hits = raycaster.intersectObject(robotGroup, true)
-      if (hits.length > 0) {
-        cbRef.current?.()
-      }
+      const hits = raycaster.intersectObject(robot.group, true)
+      canvas.style.cursor = hits.length > 0 ? 'pointer' : 'default'
+    }
+
+    // ── Click → celebrate + 말풍선 앵커 투영 ────────────────────
+    const onClick = (e: MouseEvent) => {
+      if (dragTotal > 6) return
+      const rect = canvas.getBoundingClientRect()
+      const mouse = new THREE.Vector2(
+        (e.clientX - rect.left) / rect.width  *  2 - 1,
+       -(e.clientY - rect.top)  / rect.height *  2 + 1
+      )
+      raycaster.setFromCamera(mouse, camera)
+      const hits = raycaster.intersectObject(robot.group, true)
+      if (hits.length === 0) return
+
+      const t = clock.getElapsedTime()
+      mode = 'celebrate'
+      celebrateEnd = t + CELEBRATE_DUR
+
+      // 랜덤 건물 꼭대기를 화면 좌표로 투영
+      const hash = Math.abs(Math.sin(t * 137.5)) // quasi-random per click time
+      const anchor = BUBBLE_ANCHORS[Math.floor(hash * BUBBLE_ANCHORS.length) % BUBBLE_ANCHORS.length]
+      const ndc = anchor.clone().project(camera)
+      const sx = (ndc.x * 0.5 + 0.5) * rect.width
+      const sy = (ndc.y * -0.5 + 0.5) * rect.height
+      cbRef.current?.(sx, sy)
     }
 
     canvas.addEventListener('pointerdown', onPD)
     canvas.addEventListener('pointermove', onPM)
     canvas.addEventListener('pointerup',   onPU)
+    canvas.addEventListener('mousemove',   onMM)
     canvas.addEventListener('click',       onClick)
 
     return () => {
@@ -410,6 +559,7 @@ export default function IsometricScene({ onRobotClick }: Props) {
       canvas.removeEventListener('pointerdown', onPD)
       canvas.removeEventListener('pointermove', onPM)
       canvas.removeEventListener('pointerup',   onPU)
+      canvas.removeEventListener('mousemove',   onMM)
       canvas.removeEventListener('click',       onClick)
       renderer.dispose()
       if (mount.contains(canvas)) mount.removeChild(canvas)
