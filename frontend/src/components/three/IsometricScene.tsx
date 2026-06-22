@@ -489,9 +489,11 @@ export default function IsometricScene({ onRobotClick }: Props) {
     // ── Orbit drag ───────────────────────────────────────────────
     let isDragging = false
     let lastX = 0, lastY = 0, dragTotal = 0
+    let lastPointerType = 'mouse'
 
     const onPD = (e: PointerEvent) => {
       isDragging = true; lastX = e.clientX; lastY = e.clientY; dragTotal = 0
+      lastPointerType = e.pointerType
       try { canvas.setPointerCapture(e.pointerId) } catch { /* ignore */ }
     }
     const onPM = (e: PointerEvent) => {
@@ -524,7 +526,8 @@ export default function IsometricScene({ onRobotClick }: Props) {
 
     // ── Click → celebrate + 말풍선 앵커 투영 ────────────────────
     const onClick = (e: MouseEvent) => {
-      if (dragTotal > 6) return
+      // 터치는 미세 떨림이 누적되므로 임계값을 크게
+      if (dragTotal > (lastPointerType === 'touch' ? 22 : 8)) return
       const rect = canvas.getBoundingClientRect()
       const mouse = new THREE.Vector2(
         (e.clientX - rect.left) / rect.width  *  2 - 1,

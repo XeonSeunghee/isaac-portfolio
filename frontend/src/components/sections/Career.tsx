@@ -216,7 +216,7 @@ export default function Career({ body }: Props) {
 
   return (
     <section id="career" className="snap-section min-h-screen flex flex-col mb-2">
-      <DrawBox className="flex-1 flex flex-col bg-white overflow-hidden" fill>
+      <DrawBox className="flex-1 flex flex-col bg-white" fill>
         <ExhibitHeader num="02" title="CAREER_LOGS" sub="OPERATIONAL HISTORY · FIELD RECORD" />
 
         <PacManTimeline
@@ -226,7 +226,7 @@ export default function Career({ body }: Props) {
           onClickEntry={setClickedIdx}
         />
 
-        <div className="flex-1 flex flex-col divide-y-2 divide-black min-h-0">
+        <div className="flex-1 flex flex-col divide-y-2 divide-black overflow-hidden">
           {entries.map((entry, i) => {
             const isHov     = hoveredIdx === i
             const isClicked = clickedIdx === i
@@ -234,7 +234,7 @@ export default function Career({ body }: Props) {
               <div
                 key={i}
                 tabIndex={0}
-                className="flex-1 grid grid-cols-[130px_1fr] md:grid-cols-[180px_1fr] min-h-0 focus:outline-none cursor-pointer"
+                className="flex-1 grid grid-cols-[130px_1fr] md:grid-cols-[180px_1fr] min-h-[110px] focus:outline-none cursor-pointer"
                 style={{
                   background: isClicked ? 'rgba(255,20,147,0.05)' : isHov ? 'rgba(204,255,0,0.06)' : 'transparent',
                   transform: isHov ? 'scale(1.012)' : 'scale(1)',
